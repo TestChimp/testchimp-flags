@@ -79,6 +79,8 @@ instrumentPostHogNode(posthogClient);                  // posthog-node: getFeatu
 
 `reportFlag(flagKey, variant, providerId)` is also exported, for providers without a hook.
 
+`isFeatureEnabled` on a multivariate PostHog flag answers `true` without naming the variant, so TestChimp can't tell which arm ran and doesn't count it. Use `getFeatureFlag`, or `evaluateFlags` (its `isEnabled` reports the served variant).
+
 Each request gets its own collector, through `AsyncLocalStorage`. Concurrent requests never see each other's flags.
 
 ### Backend-only flags need the echo

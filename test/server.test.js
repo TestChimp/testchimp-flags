@@ -377,3 +377,24 @@ test('PostHog Node: getFeatureFlag, isFeatureEnabled and evaluateFlags snapshots
     'off-flag=false@posthog',
   ]);
 });
+
+test('PostHog Node: snapshot isEnabled reports the served variant of a multivariate flag, not just true', async () => {
+  process.env.TESTCHIMP_FLAG_ECHO = '1';
+  const { instrumentPostHogNode } = server();
+  const client = {
+    async evaluateFlags() {
+      return {
+        _flags: { theme: { enabled: true, variant: 'dark' }, beta: { enabled: true } },
+        getFlag: () => undefined,
+        isEnabled: () => true,
+      };
+    },
+  };
+  instrumentPostHogNode(client);
+  const entries = await collectWithin(async () => {
+    const snapshot = await client.evaluateFlags('user-1');
+    assert.equal(snapshot.isEnabled('theme'), true, 'the caller still gets a boolean');
+    assert.equal(snapshot.isEnabled('beta'), true);
+  });
+  assert.deepEqual(entries, ['beta=true@posthog', 'theme=dark@posthog']);
+});

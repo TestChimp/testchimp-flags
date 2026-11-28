@@ -243,6 +243,22 @@ function wrapMethod(target: object, name: string, after: (args: unknown[], value
 }
 
 /**
+ * `isEnabled` answers true for any served variant of a multivariate flag. The snapshot (posthog-node 5.x and 6.x)
+ * keeps the evaluated `{enabled, variant}` per key, so the served variant is reported when it is there. Calling
+ * `getFlag` instead would log a second flag access in PostHog.
+ */
+function snapshotVariant(snapshot: object, key: unknown, enabled: unknown): unknown {
+  if (enabled !== true || typeof key !== 'string') return enabled;
+  try {
+    const flags = (snapshot as { _flags?: Record<string, { variant?: unknown } | undefined> })._flags;
+    const variant = flags?.[key]?.variant;
+    return typeof variant === 'string' && variant ? variant : enabled;
+  } catch {
+    return enabled;
+  }
+}
+
+/**
  * PostHog Node SDK. Wraps `getFeatureFlag`, `isFeatureEnabled` and `evaluateFlags` (including the `getFlag` and
  * `isEnabled` methods of the snapshot it returns). Call it once after creating the client.
  */
@@ -257,7 +273,7 @@ export function instrumentPostHogNode<T extends object>(client: T): T {
   wrapMethod(client, 'evaluateFlags', (_args, snapshot) => {
     if (snapshot && typeof snapshot === 'object') {
       wrapMethod(snapshot, 'getFlag', recordFirstArg);
-      wrapMethod(snapshot, 'isEnabled', recordFirstArg);
+      wrapMethod(snapshot, 'isEnabled', (args, value) => recordFirstArg(args, snapshotVariant(snapshot, args[0], value)));
     }
   });
   return client;

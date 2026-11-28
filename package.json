@@ -1,0 +1,68 @@
+{
+  "name": "@testchimp/flags",
+  "version": "0.1.0",
+  "description": "Feature flag evaluation hooks for apps under test. Reports which flag arms a TestChimp test ran, from the browser and from the backend.",
+  "license": "MIT",
+  "author": "TestChimp",
+  "homepage": "https://github.com/TestChimp/testchimp-flags#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TestChimp/testchimp-flags.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TestChimp/testchimp-flags/issues"
+  },
+  "keywords": [
+    "testchimp",
+    "feature-flags",
+    "openfeature",
+    "launchdarkly",
+    "posthog",
+    "test-coverage"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    "./web": {
+      "import": {
+        "types": "./dist/web/index.d.mts",
+        "default": "./dist/web/index.mjs"
+      },
+      "require": {
+        "types": "./dist/web/index.d.ts",
+        "default": "./dist/web/index.js"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server/index.d.mts",
+        "default": "./dist/server/index.mjs"
+      },
+      "require": {
+        "types": "./dist/server/index.d.ts",
+        "default": "./dist/server/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "npm run build && node --test test/*.test.js",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.6.0"
+  }
+}
